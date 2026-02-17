@@ -1,0 +1,125 @@
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f0f2f5;
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px;
+    margin: 0;
+}
+
+.container {
+    background: #ffffff;
+    width: 100%;
+    max-width: 750px;
+    padding: 35px;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+}
+
+h2 { color: #1a73e8; text-align: center; margin-bottom: 30px; font-weight: 700; }
+h3 { color: #3c4043; margin-bottom: 15px; border-bottom: 2px solid #e8f0fe; padding-bottom: 8px; font-size: 1.2rem; }
+
+.secao {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    border: 1px solid #dadce0;
+}
+
+label { font-weight: 600; font-size: 0.85rem; color: #5f6368; display: block; margin-top: 12px; }
+
+input, select, textarea {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    box-sizing: border-box;
+    font-size: 0.95rem;
+}
+
+.linha-fonte { display: flex; gap: 15px; margin-top: 5px; }
+.grupo-input { flex: 1; }
+
+.bloco-b {
+    background: #fff;
+    padding: 18px;
+    border-radius: 8px;
+    border-left: 5px solid #1a73e8;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.acoes-b { display: flex; justify-content: flex-end; margin-top: 15px; }
+
+.btn-remover {
+    background: transparent;
+    color: #d93025;
+    border: 1px solid #d93025;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem;
+}
+
+.btn-adicionar {
+    background-color: #34a853;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 6px;
+    width: 100%;
+    font-weight: bold;
+    cursor: pointer;
+    margin-bottom: 20px;
+}
+
+.btn-enviar {
+    background-color: #1a73e8;
+    color: white;
+    border: none;
+    padding: 16px;
+    border-radius: 6px;
+    width: 100%;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.input-manual { background-color: #fff9e6; border-color: #fbbc04 !important; }
+
+.grupo-radio {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.opcao-radio {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-weight: normal;
+    background: #fff;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #dee2e6;
+    transition: 0.2s;
+}
+
+.opcao-radio:hover {
+    background: #e8f0fe;
+}
+
+.opcao-radio input[type="radio"] {
+    width: auto;
+    margin: 0;
+    cursor: pointer;
+}
+
+.opcao-radio span {
+    font-size: 0.95rem;
+    color: #3c4043;
+}

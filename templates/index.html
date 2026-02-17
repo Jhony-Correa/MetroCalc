@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MetroCalc</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h2>Incerteza Metrológica</h2>
+
+        <form method="POST" onsubmit="return validarNumeros()">
+            <div class="secao">
+                <label>Nome da Grandeza</label>
+                <input type="text" name="grandeza" placeholder="Ex: Temperatura, Pressão, Dimensional..." required>
+                <label>Unidade de Medida</label>
+                <input type="text" name="unidade" placeholder="Ex: °C, mm, kg, bar..." required>
+            </div>
+
+            <div class="secao">
+                <h3>Incerteza Tipo A</h3>
+                <label>Configuração</label>
+                <select name="quantidade_a" id="quantidade_a" onchange="alternarA()">
+                    <option value="1">1 Somente</option>
+                    <option value="2">2 Padrão e Objeto</option>
+                </select>
+
+                <div id="painel_a1" style="margin-top:10px;">
+                    <label>Leituras (um valor por linha)</label>
+                    <textarea name="leituras_objeto" rows="5" placeholder="10,5&#10;10,6"></textarea>
+                </div>
+
+                <div id="painel_a2" style="display:none; margin-top:10px;">
+                    <label>Leituras Padrão</label>
+                    <textarea name="leituras_padrao" rows="3" placeholder="10,5&#10;10,6"></textarea>
+                    <label>Leituras Objeto</label>
+                    <textarea name="leituras_objeto_dupla" rows="3" placeholder="10,5&#10;10,6"></textarea>
+                </div>
+            </div>
+
+            <div class="secao">
+                <h3>Incertezas Tipo B</h3>
+                <div id="lista_tipo_b">
+                    <div class="bloco-b">
+                        <label>Nome da Fonte</label>
+                        <input type="text" name="nome_b[]" placeholder="Ex: Resolução">
+
+                        <div class="linha-fonte">
+                            <div class="grupo-input">
+                                <label>Valor</label>
+                                <input type="text" name="valor_b[]" placeholder="0,1">
+                            </div>
+                            <div class="grupo-input">
+                                <label>Distribuição</label>
+                                <select name="distribuicao_b[]" onchange="alternarManual(this)">
+                                    <option value="1">Normal (k=2)</option>
+                                    <option value="2">Retangular (√3)</option>
+                                    <option value="3">Triangular (√6)</option>
+                                    <option value="4">Digital (√12)</option>
+                                    <option value="5">Manual (Divisor)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="container-manual">
+                            <label class="rotulo-manual" style="display:none;">Divisor Personalizado</label>
+                            <input type="text" name="divisor_manual_b[]" class="input-manual" placeholder="Ex: 1,96" style="display:none;">
+                        </div>
+
+                        <div class="acoes-b">
+                            <button type="button" class="btn-remover" onclick="removerFonteB(this)">× Remover esta fonte</button>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" onclick="adicionarFonteB()" class="btn-adicionar">+ Adicionar Outra Fonte B</button>
+            </div>
+
+            <div class="secao">
+                <h3>Configurações do Fator de Cobertura</h3>
+                <label>Se Graus de Liberdade (Veff) for infinito, usar k igual a:</label>
+                <div class="grupo-radio">
+                    <label class="opcao-radio">
+                        <input type="radio" name="escolha_k_inf" value="2.0" checked>
+                        <span>k = 2,00 (Padrão)</span>
+                    </label>
+                    <label class="opcao-radio">
+                        <input type="radio" name="escolha_k_inf" value="1.96">
+                        <span>k = 1,96 (Exato 95%)</span>
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-enviar">Gerar Relatório PDF</button>
+        </form>
+    </div>
+
+    <script>
+        function alternarA() {
+            const qtd = document.getElementById('quantidade_a').value;
+            document.getElementById('painel_a1').style.display = qtd === "1" ? "block" : "none";
+            document.getElementById('painel_a2').style.display = qtd === "2" ? "block" : "none";
+        }
+
+        function alternarManual(elemento) {
+            const pai = elemento.closest('.bloco-b');
+            const rotulo = pai.querySelector('.rotulo-manual');
+            const entrada = pai.querySelector('.input-manual');
+
+            if (elemento.value === "5") {
+                rotulo.style.display = "block";
+                entrada.style.display = "block";
+            } else {
+                rotulo.style.display = "none";
+                entrada.style.display = "none";
+            }
+        }
+
+        function adicionarFonteB() {
+            const lista = document.getElementById('lista_tipo_b');
+            const novaFonte = lista.querySelector('.bloco-b').cloneNode(true);
+            novaFonte.querySelectorAll('input').forEach(i => i.value = '');
+            novaFonte.querySelector('.rotulo-manual').style.display = 'none';
+            novaFonte.querySelector('.input-manual').style.display = 'none';
+            novaFonte.querySelector('select').value = "1";
+            lista.appendChild(novaFonte);
+        }
+
+        function removerFonteB(botao) {
+            const lista = document.getElementById('lista_tipo_b');
+            if (lista.querySelectorAll('.bloco-b').length > 1) {
+                botao.closest('.bloco-b').remove();
+            }
+        }
+        function validarNumeros() {
+            const qtd = document.getElementById('quantidade_a').value;
+            let camposTipoA = [];
+
+            if (qtd === "1") {
+                camposTipoA.push({ elemento: document.getElementsByName('leituras_objeto')[0], nome: "Leituras" });
+            } else {
+                camposTipoA.push({ elemento: document.getElementsByName('leituras_padrao')[0], nome: "Leituras Padrão" });
+                camposTipoA.push({ elemento: document.getElementsByName('leituras_objeto_dupla')[0], nome: "Leituras Objeto" });
+            }
+
+            for (let item of camposTipoA) {
+                const linhas = item.elemento.value.trim().split('\n').filter(l => l.trim() !== "");
+                if (linhas.length < 2) {
+                    alert("Erro: " + item.nome + " precisa de pelo menos 2 valores.");
+                    item.elemento.focus();
+                    return false;
+                }
+            }
+
+            const blocosB = document.querySelectorAll('.bloco-b');
+            for (let bloco of blocosB) {
+                const valorB = bloco.querySelector('input[name="valor_b[]"]').value.trim();
+                const distB = bloco.querySelector('select[name="distribuicao_b[]"]').value;
+                const divisorManual = bloco.querySelector('input[name="divisor_manual_b[]"]');
+
+                if (valorB === "") {
+                    alert("Erro: Preencha o valor da Incerteza Tipo B.");
+                    bloco.querySelector('input[name="valor_b[]"]').focus();
+                    return false;
+                }
+
+                if (distB === "5") {
+                    const divVal = divisorManual.value.replace(',', '.').trim();
+                    if (divVal === "" || parseFloat(divVal) <= 0 || isNaN(divVal)) {
+                        alert("Erro: Para distribuição Manual, insira um divisor válido maior que zero.");
+                        divisorManual.focus();
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+    </script>
+</body>
+</html>
